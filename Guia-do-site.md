@@ -21,7 +21,7 @@ A busca e os filtros ficam no endereço da página. Copie o link para compartilh
 
 - **Participar do Evento:** abre o site de quem organiza, onde é feita a inscrição.
 - **Favoritar:** salva o evento neste navegador.
-- **Adicionar à agenda:** baixa um arquivo `.ics`, aceito pelos principais aplicativos de agenda.
+- **Adicionar ao Calendário:** abre o Google Agenda ou baixa um arquivo `.ics` para outros aplicativos.
 - **Compartilhar:** envia o link pelas redes sociais.
 
 Essas ações somem ou ficam desativadas quando o evento termina.
