@@ -21,14 +21,21 @@ Visão técnica de alto nível de como o Eventos Café Bugado é montado e como 
 
 Não existe painel administrativo neste app nem escrita de dados: toda a gestão de conteúdo acontece em um backend/CMS dedicado, fora deste repositório. O app aqui só consome endpoints `GET` públicos e sem autenticação.
 
-## Renderização: Server Components + `force-dynamic`
+## Renderização: Server Components + ISR
 
-O projeto usa o **App Router** do Next.js 16. Cada rota principal (`src/app/**/page.jsx`) é um **Server Component assíncron**: busca dados diretamente no servidor (via `fetch`, encapsulado nos serviços de `src/services/`) e já entrega HTML com os dados prontos.
+O projeto usa o **App Router** do Next.js 16. Cada rota principal (`src/app/**/page.jsx`) é um **Server Component assíncrono**: busca os dados no servidor, pelos serviços de `src/services/`, e entrega o HTML pronto.
 
-Todas as páginas de dados declaram `export const dynamic = 'force-dynamic'`, porque:
+As páginas usam **ISR**: ficam no cache da Vercel e são refeitas no máximo uma vez por janela.
 
-- os dados mudam a qualquer momento (novo evento cadastrado, badge de "hoje"/"acontecendo agora"), então o app prioriza sempre buscar o estado atual em vez de servir uma versão em cache do HTML da rota;
-- o cache fino é feito no nível das próprias chamadas de API (`next: { revalidate }`), não no nível da página — ver [[API e Integrações]].
+| Página | Janela |
+| --- | --- |
+| `/`, `/eventos`, `/favoritos`, `/sobre` | 10 minutos |
+| `/eventos/[slug]`, `/galeria` | 5 minutos |
+| `/contato` | Estática |
+
+- **Não volte para `force-dynamic`:** ele executa a função e as chamadas à API a cada visita, e aumenta o consumo na Vercel.
+- **Os tempos ficam em `src/constants/revalidate.js`.** O Next.js exige repetir o número em cada `page.jsx`, e um teste falha se os dois divergirem.
+- **Não leia `searchParams` no servidor em `/eventos`.** Isso tornaria a rota dinâmica; os filtros funcionam no navegador.
 
 Onde o React precisa de interatividade (formulários, filtros, modais, tema, favoritos), a árvore desce para um **Client Component** (`'use client'`), geralmente nomeado `*PageClient.jsx` (ex.: `EventsPageClient`, `GalleryPageClient`, `FavoritosPageClient`). O padrão do projeto é: **a página Server Component busca e passa os dados prontos via props; o componente client só recebe e renderiza/interage** — sem repetir fetch no cliente.
 
@@ -36,9 +43,9 @@ Onde o React precisa de interatividade (formulários, filtros, modais, tema, fav
 
 Exemplo — `/eventos`:
 
-1. `src/app/eventos/page.jsx` (Server Component) chama, em paralelo via `Promise.allSettled`, `getPublishedEvents()`, `getTags()` e `getEventsTagsMap()` (`src/services/eventService.js`).
+1. `src/app/eventos/page.jsx` (Server Component) chama, em paralelo via `Promise.allSettled`, `getUpcomingEvents()`, `getTags()` e `getEventsTagsMap()` (`src/services/eventService.js`).
 2. Cada chamada passa por `apiGet` (`src/lib/api/eventosApi.js`), que monta a URL contra a API pública e delega a execução para `withRetry` (`src/lib/apiClient.js`), com timeout de 15s e até 2 retries com backoff exponencial em erros de rede/timeout.
-3. Falhas em `getTags`/`getEventsTagsMap` **não derrubam a página** — é degradação graciosa: só o filtro por tag fica indisponível, e o erro é reportado ao Sentry via `captureError`. Falha em `getPublishedEvents` retorna lista vazia e propaga o erro para a UI decidir o que exibir.
+3. Falhas em `getTags`/`getEventsTagsMap` **não derrubam a página** — é degradação graciosa: só o filtro por tag fica indisponível, e o erro é reportado ao Sentry via `captureError`. Falha em `getUpcomingEvents` retorna lista vazia e propaga o erro para a UI decidir o que exibir.
 4. `EventsPageClient` (Client Component) recebe `events`, `tags`, `tagsMap` e `error` como props e orquestra os filtros via `useEventFilters` (estado guardado na própria URL, não em `useState`).
 
 Padrão parecido se repete em `/`, `/sobre`, `/galeria`, `/favoritos` e `/eventos/[slug]`.

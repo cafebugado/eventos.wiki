@@ -16,8 +16,8 @@ apiGet(path, { params, context, next, ...fetchOptions })
 ```
 
 - Monta a URL absoluta a partir da base configurada + `path` + `params` (query string).
-- Por padrão usa `cache: 'no-store'` — os dados podem mudar a qualquer momento (novo evento, badge de "hoje"), então cada request busca o estado atual.
-- Endpoints que toleram cache passam `next: { revalidate: N }` (mutuamente exclusivo com `no-store`).
+- Sem `next`, usa `cache: 'no-store'` e busca o estado atual.
+- Quase todas as chamadas passam `next: { revalidate: N }`, com os tempos definidos em `src/constants/revalidate.js`.
 - Toda chamada passa por `withRetry` (`src/lib/apiClient.js`) e é rotulada com um `context` (ex.: `'getFeaturedEvents'`) usado no relato de erro ao Sentry.
 
 ### Retry e timeout (`src/lib/apiClient.js`)
@@ -33,14 +33,14 @@ apiGet(path, { params, context, next, ...fetchOptions })
 
 | Função | Endpoint | Cache |
 | --- | --- | --- |
-| `getFeaturedEvents(limit = 3)` | `GET /events/featured` | sem cache (`no-store`) |
-| `getPublishedEvents({ cidade, modalidade, limit, offset })` | `GET /events/published` | sem cache |
-| `getEventDetail(slugOrId)` | `GET /events/slug/:slug/detail` | `revalidate: 30` |
-| `getTags()` | `GET /tags` | `revalidate: 300` |
-| `getEventsTagsMap()` | `GET /events/tags-map` | `revalidate: 300` |
+| `getFeaturedEvents(limit = 3)` | `GET /events/featured` | 600 s |
+| `getUpcomingEvents({ limit, offset })` | `GET /events/upcoming` | 600 s |
+| `getEventDetail(slugOrId)` | `GET /events/slug/:slug/detail` | 300 s |
+| `getTags()` | `GET /tags` | 600 s |
+| `getEventsTagsMap()` | `GET /events/tags-map` | 600 s |
 | `getRecommendedEvents(eventId, limit = 3)` | `GET /events/:id/recommended` | sem cache |
-| `getContributors()` | `GET /contributors` | `revalidate: 600` |
-| `getEventStats()` | `GET /events/stats/public` | `revalidate: 120` |
+| `getContributors()` | `GET /contributors` | 600 s |
+| `getEventStats()` | `GET /events/stats/public` | 600 s |
 
 ### `src/services/galleryService.js`
 

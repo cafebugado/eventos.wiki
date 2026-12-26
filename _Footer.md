@@ -1,0 +1,1 @@
+[Repositório](https://github.com/Comunidade-Cafe-Bugado/eventos) | [Site](https://eventos.cafebugado.com.br) | [Guia de contribuição](https://github.com/Comunidade-Cafe-Bugado/.github/blob/main/CONTRIBUTING.md)

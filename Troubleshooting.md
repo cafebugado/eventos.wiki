@@ -26,7 +26,7 @@ pnpm install --no-frozen-lockfile
 
 ```bash
 node --version
-# precisa ser 20.x ou superior
+# use a linha 22
 ```
 
 ## Rodando o projeto
@@ -129,12 +129,12 @@ pnpm test:coverage   # relatório detalhado mostra o que falta cobrir
 | Lint falhou | `pnpm lint:fix && pnpm format` |
 | Testes falharam | `pnpm test:run` e corrija |
 | Build falhou | `pnpm build` localmente e corrija |
-| "Branch origin invalid" | Confira se o PR é para `developer` vindo de `feature/*`/`fix/*`/`hotfix/*`, ou para `main` vindo de `developer` (ver [[Fluxo de Trabalho]]) |
+| Origem do PR | A `main` só recebe PRs da `develop`. Mude o destino do seu PR para `develop` (ver [[Fluxo de Trabalho]]) |
 
-PR não pode ser mergeado? Verifique: CI verde, aprovações suficientes (1 para `developer`, 2 para `main`), conversas resolvidas, branch atualizada com a base:
+PR não pode ser mergeado? Verifique: CI verde, aprovações suficientes (1 para `develop`, 2 para `main`), conversas resolvidas, branch atualizada com a base:
 
 ```bash
-git pull origin developer --rebase
+git pull origin develop --rebase
 git push --force-with-lease
 ```
 
@@ -145,7 +145,7 @@ git checkout -- nome-do-arquivo.jsx   # desfazer alterações em um arquivo
 git checkout -- .                      # desfazer tudo que não foi commitado
 git reset --soft HEAD~1                # desfazer o último commit (mantendo as alterações)
 git log --oneline -20                  # histórico de commits
-git diff developer                     # diferença entre sua branch e developer
+git diff develop                     # diferença entre sua branch e develop
 ```
 
 ## Não encontrou a solução?

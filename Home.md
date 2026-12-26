@@ -2,10 +2,10 @@
 
 Bem-vindo à wiki do **Eventos Café Bugado** — a plataforma da Comunidade Café Bugado para descobrir e participar dos melhores eventos de tecnologia do Brasil.
 
-**Site em produção:** [eventos.cafebugado.com.br](https://cafebugado.com.br)
-**Repositório:** [github.com/cafebugado/eventos](https://github.com/cafebugado/eventos)
+**Site em produção:** [eventos.cafebugado.com.br](https://eventos.cafebugado.com.br)
+**Repositório:** [github.com/Comunidade-Cafe-Bugado/eventos](https://github.com/Comunidade-Cafe-Bugado/eventos)
 
-Esta wiki documenta o projeto de ponta a ponta: arquitetura, stack, funcionalidades, integrações, testes, CI/CD e o fluxo de trabalho da equipe. Ela foi gerada a partir de uma análise completa do código-fonte na branch `main` (commit `c2576fa`) e deve ser usada como principal ponto de referência para quem está entrando no projeto agora.
+Esta wiki documenta o projeto de ponta a ponta: arquitetura, stack, funcionalidades, integrações, testes, CI/CD e o fluxo de trabalho da equipe. Use-a como ponto de partida para entrar no projeto.
 
 ## O que é o projeto
 
@@ -21,7 +21,7 @@ Principais capacidades do produto:
 - Compartilhamento de eventos em redes sociais
 - Galeria de fotos por álbum de comunidade/evento
 - Página Sobre com estatísticas da comunidade e grade de contribuintes
-- Formulário de contato
+- Página de contato com os canais da comunidade
 - Instalação como PWA (banner de instalar/atualizar, ícone, manifest, service worker)
 
 ## Como navegar nesta wiki
@@ -38,17 +38,21 @@ Principais capacidades do produto:
 - **[[Setup Local]]** — como rodar o projeto na sua máquina, do zero
 - **[[Troubleshooting]]** — soluções para os problemas mais comuns
 
-## Estado atual do projeto (importante)
+## Contexto do projeto
 
-O repositório está em plena migração de stack, registrada no `CHANGELOG.md` como reescrita completa "em `feature/nextjs-mui-zustand-migration` desde 2026-08". A branch `main` analisada aqui **já reflete a stack nova**:
+- O site foi reescrito em 2026: saiu de Vite + React Router para **Next.js (App Router) + MUI + Zustand**.
+- Os dados vêm de uma **API pública, somente leitura**. O frontend não acessa mais o Supabase.
+- Não existe painel administrativo nem notificação em tempo real neste app.
+- `SPRINT.md` e trechos do README ainda descrevem a integração com a API como desligada. Ela está ativa.
 
-- Migração completa de **Vite + React Router** para **Next.js 16 (App Router) + MUI + Zustand + Storybook**
-- O frontend não fala mais direto com o Supabase (`@supabase/ssr` foi removido) — todo o consumo de dados passa por uma **API pública dedicada, somente leitura** (`v3.api.eventoscafebugado.cafebugado.com.br`), acessada via `apiGet` (`src/lib/api/eventosApi.js`)
-- `@sentry/react` foi trocado por `@sentry/nextjs`
-- O painel administrativo (RBAC, dashboards, moderação) foi removido e não será portado
-- As notificações em tempo real de novos eventos (que dependiam do Supabase Realtime) foram removidas, sem equivalente na API nova
+## Limitações conhecidas
 
-Alguns arquivos de documentação dentro do repositório (`SPRINT.md`, `docs/SETUP_INICIAL.md`, `docs/TROUBLESHOOTING.md`) ainda descrevem um estado intermediário em que a integração com a API estava temporariamente desligada. **Isso já não é verdade no código atual**: `src/services/eventService.js` e `src/services/galleryService.js` existem e buscam dados reais da API de produção. Esta wiki documenta o comportamento real do código, não o texto desses documentos legados.
+| Limitação | Como contornar |
+| --- | --- |
+| O formulário de contato mostra sucesso, mas **não envia a mensagem** | Use o e-mail ou o WhatsApp da página de contato |
+| O sitemap não lista os eventos, só as páginas fixas | Compartilhe o link direto do evento |
+| Os favoritos ficam só no navegador | Eles não aparecem em outro aparelho |
+| Um evento novo pode levar até 10 minutos para aparecer | Aguarde a atualização do cache |
 
 ## Autoria
 

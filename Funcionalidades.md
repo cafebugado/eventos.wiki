@@ -15,7 +15,7 @@ Detalhamento de cada rota do app: o que ela mostra, quais dados busca e como se 
 
 **Arquivos:** `src/app/eventos/page.jsx` (Server Component) + `EventsPageClient.jsx` (Client Component)
 
-- Busca `getPublishedEvents()`, `getTags()` e `getEventsTagsMap()` via `Promise.allSettled` — falha em tags é reportada ao Sentry mas não impede a listagem; falha na busca de eventos retorna array vazio e sinaliza `error` para a UI mostrar estado de erro com opção de retry (`router.refresh()`).
+- Busca `getUpcomingEvents()`, `getTags()` e `getEventsTagsMap()` via `Promise.allSettled` — falha em tags é reportada ao Sentry mas não impede a listagem; falha na busca de eventos retorna array vazio e sinaliza `error` para a UI mostrar estado de erro com opção de retry (`router.refresh()`).
 - No cliente: eventos passados são filtrados e a lista é ordenada por data (`sortEventsByDate`/`isEventPast`, `src/utils/eventDate.js`).
 - **Filtros** (`EventsFilters`, estado na URL via `useEventFilters`): busca por texto, tag, cidade/modalidade, período (data inicial/final), "somente favoritos". A busca (`q`) filtra a lista já carregada no cliente — a API atual retorna erro 400 se receber parâmetro de busca nesse endpoint, então o termo nunca é repassado ao backend.
 - **Modos de visualização** (`useViewMode`): grade, lista, compacto e calendário mensal (`CalendarView`).
@@ -26,7 +26,7 @@ Detalhamento de cada rota do app: o que ela mostra, quais dados busca e como se 
 
 **Arquivo:** `src/app/eventos/[slug]/page.jsx`
 
-- Busca `getEventDetail(slug)` com `next: { revalidate: 30 }` (cache de 30s) e `React.cache()` para deduplicar a chamada entre `generateMetadata` e a própria página (evita 2 requests idênticos no mesmo request HTTP).
+- Busca `getEventDetail(slug)` com cache de 5 minutos e `React.cache()` para deduplicar a chamada entre `generateMetadata` e a própria página (evita 2 requests idênticos no mesmo request HTTP).
 - Se a API retornar 404, a página chama `notFound()` do Next.js (renderiza o `not-found.jsx`); qualquer outro erro propaga para o `error.jsx` da rota.
 - **SEO dinâmico**: título, descrição (truncada a partir da descrição rica do evento), Open Graph e Twitter Card gerados por evento via `generateMetadata`, com URL canônica.
 - Mostra: imagem, badge "Encerrado" (se `isEventPast`) ou período, tags do evento, título, descrição rica (`RichText`), grid de informações (data, horário, dia da semana, modalidade), localização (`EventLocation`, com mapa quando aplicável).
@@ -65,7 +65,7 @@ Detalhamento de cada rota do app: o que ela mostra, quais dados busca e como se 
 
 - Página estática (sem busca de dados assíncrona no servidor).
 - Cartões com e-mail (`comunidade.cafebugado@gmail.com`), WhatsApp e localização (atendimento remoto para todo o Brasil).
-- `ContactForm` — formulário de contato client-side.
+- `ContactForm` — valida os campos e mostra sucesso, mas **não envia a mensagem**. A solução está em discussão na [issue 430](https://github.com/Comunidade-Cafe-Bugado/eventos/issues/430) e no [PR 429](https://github.com/Comunidade-Cafe-Bugado/eventos/pull/429).
 
 ## Roteamento, SEO e infraestrutura de página
 

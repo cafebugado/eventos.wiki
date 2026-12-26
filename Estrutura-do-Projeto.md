@@ -78,7 +78,7 @@ Muitos componentes têm `.stories.jsx` (Storybook) e/ou `.test.jsx` (Vitest + Te
 
 ## `src/services/` — Camada de leitura da API
 
-- `eventService.js` — todas as chamadas relacionadas a eventos, tags, contribuintes e estatísticas (`getFeaturedEvents`, `getPublishedEvents`, `getEventDetail`, `getTags`, `getEventsTagsMap`, `getRecommendedEvents`, `getContributors`, `getEventStats`).
+- `eventService.js` — todas as chamadas relacionadas a eventos, tags, contribuintes e estatísticas (`getFeaturedEvents`, `getUpcomingEvents`, `getEventDetail`, `getTags`, `getEventsTagsMap`, `getRecommendedEvents`, `getContributors`, `getEventStats`).
 - `galleryService.js` — busca álbuns da galeria e faz o *mapeamento* do payload da API (português/snake_case) para o shape que os componentes de galeria já esperavam (inglês/camelCase), sem precisar reescrever componentes já testados.
 
 Cada serviço tem seu `*.test.js` correspondente, usando MSW para mockar a API.

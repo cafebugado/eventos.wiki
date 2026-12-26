@@ -88,7 +88,7 @@ Instalados automaticamente pelo script `prepare` do `pnpm install`.
 
 ## Segurança automatizada
 
-- **CodeQL** (`.github/workflows/codeql.yml`) — análise estática (SAST) em todo push/PR para `main`/`developer`, mais uma execução agendada semanal (segundas, 07:00 UTC) para pegar novas regras. Roda com queries `security-extended` + `security-and-quality`.
+- **CodeQL** (`.github/workflows/codeql.yml`) — análise estática (SAST) em todo PR e em push para `main` e `develop`, mais uma execução agendada semanal (segundas, 07:00 UTC) para pegar novas regras. Roda com queries `security-extended` + `security-and-quality`.
 - **`pnpm audit --prod`** no job de segurança do CI (`continue-on-error: true` — não bloqueia o pipeline, mas fica visível no log).
 - Um passo do CI faz `grep` no código por padrões de segredo vazado (`sk_live`, `AKIA...`, chaves privadas PEM, tokens `ghp_`/`gho_`) e falha o build se encontrar.
 - Um passo do CI valida que os security headers obrigatórios continuam presentes em `next.config.mjs`.

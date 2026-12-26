@@ -4,48 +4,41 @@
 
 | Workflow | Dispara em | O que faz |
 | --- | --- | --- |
-| `ci.yml` | push em `main`/`developer`/`feature/**`/`fix/**`/`hotfix/**`, e PRs para `main`/`developer` | Auditoria de segurança, lint, testes com cobertura, build |
-| `pr-developer.yml` | PR para `developer` | Valida que a origem é `feature/*`, `fix/*` ou `hotfix/*`; roda lint, testes e build; posta resumo no PR |
-| `pr-main.yml` | PR para `main` | Valida que a origem é **exclusivamente** `developer`; roda lint, testes com cobertura e build; posta resumo no PR |
-| `release.yml` | push em `main` | Calcula versão semântica, cria tag Git + GitHub Release com changelog, abre PR automático para `developer` com o bump de versão |
-| `codeql.yml` | push/PR em `main`/`developer` + agendado (segundas 07:00 UTC) | Análise estática de segurança (SAST) |
-| `pr-labeler.yml` | qualquer evento de PR | Aplica labels automáticas por área de código alterada, valida qualidade/descrição do PR |
+| `ci.yml` | todo PR e push em `main` e `develop` | Auditoria de segurança, lint, testes com cobertura, build |
+| `origem-pr.yml` | PR para `main` | Confere se o PR vem da `develop` |
+| `release.yml` | push em `main` | Calcula a versão, cria a tag e a GitHub Release com changelog |
+| `codeql.yml` | todo PR, push em `main` e `develop`, e toda segunda às 07:00 UTC | Análise estática de segurança (SAST) |
+| `pr-labeler.yml` | PRs abertos ou editados | Aplica labels por área do código e confere a descrição do PR |
 
 ## `ci.yml` em detalhe
 
-Roda em **todo push** das branches de trabalho e em PRs para `main`/`developer`. Quatro jobs:
+Quatro jobs:
 
 1. **`security`** — instala dependências, roda `pnpm audit --prod` (não bloqueia o pipeline), varre o código por padrões de segredo vazado (chaves AWS, tokens do GitHub, chaves privadas) e valida que todos os security headers obrigatórios (`X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`, `Referrer-Policy`, `Content-Security-Policy`, `Permissions-Policy`) continuam declarados em `next.config.mjs`.
 2. **`lint`** — `pnpm format:check` + `pnpm lint`.
 3. **`test`** (depende de `lint`) — instala o Chromium do Playwright, roda `pnpm test:coverage`, publica o relatório no Codecov (`fail_ci_if_error: false`).
 4. **`build`** (depende de `test` e `security`) — `pnpm build` de produção.
 
-Node 22 e pnpm 10 são usados no CI (diferente da versão mínima pedida ao time — Node 20/pnpm 9 — que é apenas o piso local).
+O CI usa Node 22 e pnpm 10.
 
-## `pr-developer.yml` e `pr-main.yml` — validação de fluxo de branch
+## `origem-pr.yml`
 
-Ambos rejeitam PRs que não sigam o fluxo correto **antes mesmo de rodar CI**:
-
-- `pr-developer.yml`: só aceita PR de `feature/*`, `fix/*` ou `hotfix/*` para `developer`.
-- `pr-main.yml`: só aceita PR de `developer` para `main` — qualquer outra origem falha imediatamente com uma mensagem explicando o fluxo correto (`feature/* → developer → main`).
-
-Depois da validação, ambos rodam formatação, lint, testes (com cobertura no caso de `pr-main`) e build, e postam um resumo no PR (`$GITHUB_STEP_SUMMARY`) com o checklist de requisitos para merge.
+A `main` só recebe PRs da `develop`. Se o PR vier de outra branch, a verificação falha: mude o destino para `develop`.
 
 ## `release.yml` — release automático semver
 
-Dispara a cada push direto em `main` (ou seja, a cada merge de PR `developer → main`). Passos:
+Dispara a cada merge de `develop` em `main`. A versão oficial é a da tag; o campo `version` do `package.json` não é atualizado. Passos:
 
-1. Ignora commits marcados com `[skip ci]` (evita loop infinito com o próprio bump de versão).
+1. Ignora commits marcados com `[skip ci]`.
 2. Busca a última tag `vX.Y.Z` e analisa todos os commits desde ela.
 3. Determina o tipo de bump por **Conventional Commits**: `BREAKING CHANGE`/`!:` → **major**; algum `feat:` → **minor**; caso contrário → **patch**.
 4. Cria e publica a nova tag Git.
 5. Gera um changelog agrupando commits em Novas Funcionalidades / Correções / Outras Mudanças, e publica uma **GitHub Release**.
-6. Como `developer` é protegida por branch ruleset (exige PR), o workflow **não** dá push direto nela: cria uma branch temporária `chore/release-vX.Y.Z` a partir de `developer`, faz o bump do `package.json` (`npm version --no-git-tag-version`) e **abre um PR automático** de volta para `developer` (label `release`).
-7. Publica um resumo da release no `$GITHUB_STEP_SUMMARY`.
+6. Publica um resumo da release no `$GITHUB_STEP_SUMMARY`.
 
 ## `codeql.yml`
 
-Análise estática de segurança (SAST) para JavaScript/TypeScript, usando as queries `security-extended` + `security-and-quality`. Roda em push/PR para `main`/`developer` e também de forma agendada (toda segunda-feira às 07:00 UTC) para capturar novas regras do CodeQL mesmo sem mudança de código.
+Análise estática de segurança (SAST) para JavaScript/TypeScript, usando as queries `security-extended` + `security-and-quality`. Roda em todo PR, em push para `main` e `develop` e também de forma agendada (toda segunda-feira às 07:00 UTC) para capturar novas regras do CodeQL mesmo sem mudança de código.
 
 ## `pr-labeler.yml`
 
@@ -53,14 +46,15 @@ Aplica labels automáticas por área do código alterado (via `.github/labeler.y
 
 ## Proteção de branches
 
-Documentado em detalhe em `docs/BRANCH_PROTECTION.md`. Resumo:
+| Regra | `develop` | `main` |
+| --- | --- | --- |
+| Para que serve | Desenvolvimento, branch padrão | Produção |
+| Recebe PRs de | Qualquer branch | Só da `develop` |
+| Aprovações | 1 | 2 |
+| Tipo de merge | Squash | Merge commit |
+| Verificações | Lint, Testes, Build, Auditoria de Segurança, Vercel | As mesmas e Origem do PR |
 
-| Branch | Quem pode abrir PR | Aprovações exigidas | Push direto |
-| --- | --- | --- | --- |
-| `developer` | `feature/*`, `fix/*`, `hotfix/*` | 1 | Bloqueado |
-| `main` | **Apenas** `developer` | 2 | Bloqueado |
-
-Ambas exigem status checks obrigatórios passando, branch atualizada antes do merge, conversas resolvidas, e não permitem force-push nem deleção.
+As duas exigem conversas resolvidas e bloqueiam push direto, force push e exclusão. **Não use squash na `main`:** os históricos ficariam diferentes, e os próximos PRs teriam conflitos.
 
 ## Deploy (Vercel)
 

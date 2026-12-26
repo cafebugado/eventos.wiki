@@ -6,8 +6,8 @@ Guia para montar o ambiente de desenvolvimento pela primeira vez. Versão resumi
 
 | Ferramenta | Versão mínima |
 | --- | --- |
-| Node.js | 20.x (LTS) |
-| pnpm | 9.x |
+| Node.js | 22.x (a mesma do CI) |
+| pnpm | 10.x |
 | Git | 2.x |
 
 ```bash
@@ -30,7 +30,7 @@ corepack prepare pnpm@latest --activate
 ### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/cafebugado/eventos.git
+git clone https://github.com/Comunidade-Cafe-Bugado/eventos.git
 cd eventos
 ```
 
