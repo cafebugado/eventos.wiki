@@ -1,22 +1,17 @@
-**[[Home]]**
+**[Início](Home)**
 
-**Visão técnica**
-- [[Arquitetura]]
-- [[Stack Tecnológica]]
-- [[Estrutura do Projeto]]
+**Uso**
+- [Guia do site](Guia-do-site)
+- [Limitações](Limitações)
 
-**Produto**
-- [[Funcionalidades]]
-- [[Componentes]]
+**Desenvolvimento**
+- [Desenvolvimento](Desenvolvimento)
+- [Arquitetura](Arquitetura)
+- [Componentes](Componentes)
+- [Integrações](Integrações)
+- [Testes](Testes)
+- [Solução de problemas](Solução-de-problemas)
 
-**Dados**
-- [[API e Integrações]]
-
-**Qualidade e entrega**
-- [[Testes e Qualidade]]
-- [[CI CD e Deploy]]
-
-**Time**
-- [[Fluxo de Trabalho]]
-- [[Setup Local]]
-- [[Troubleshooting]]
+**Processo**
+- [Contribuição](Contribuição)
+- [Publicação](Publicação)
